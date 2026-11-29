@@ -98,7 +98,7 @@ with left, st.container(border=True, height="stretch"):
 
 with right, st.container(border=True, height="stretch"):
     with st.container(horizontal=True, vertical_alignment="center"):
-        st.markdown("**Evolução das despesas**")
+        st.markdown("**Evolução das despesas**", width="content")
         freq = st.segmented_control(
             "Agrupar por",
             ["D", "W", "M"],
@@ -122,7 +122,7 @@ with right, st.container(border=True, height="stretch"):
 # --------------------------------------------------------- últimas transações
 with st.container(border=True):
     with st.container(horizontal=True, vertical_alignment="center"):
-        st.markdown("**Últimas transações**")
+        st.markdown("**Últimas transações**", width="content")
         st.page_link(
             "app_pages/transactions.py", label="Ver todas", icon=":material/arrow_forward:"
         )
