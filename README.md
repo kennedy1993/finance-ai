@@ -6,6 +6,9 @@ saldos e transações de um banco fictício (**Plaid Sandbox**) e responde pergu
 *"Quanto gastei este mês?"* ou *"Por que o saldo do meu cartão aparece como dívida?"* —
 sempre com base nos dados retornados pelas ferramentas, nunca inventando valores.
 
+**Demonstração online:** https://finance-ai-t9q5.onrender.com
+(plano gratuito: a primeira abertura após um período sem acesso pode levar ~2–3 minutos)
+
 > **Ambiente de demonstração:** todos os dados bancários são fictícios e provenientes do
 > ambiente Sandbox da Plaid. O assistente é somente consulta: não movimenta dinheiro.
 
