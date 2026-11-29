@@ -135,7 +135,8 @@ uv run ruff check .
 ```
 
 Scripts de evidência com dados reais (exigem `.env`): `scripts/discover_mcp.py`,
-`scripts/stage3_evidence.py`, `scripts/stage4_evidence.py`, `scripts/stage5_evidence.py`.
+`scripts/stage3_evidence.py`, `scripts/stage4_evidence.py`, `scripts/stage5_evidence.py`,
+`scripts/stage7_validation.py` (perguntas obrigatórias × gabarito).
 
 ## Exemplos de perguntas
 
@@ -178,5 +179,7 @@ Scripts de evidência com dados reais (exigem `.env`): `scripts/discover_mcp.py`
 
 ## Status do projeto
 
-Desenvolvido em etapas (planejamento → ambiente → MCP → dados → agente → interface). Etapas
-restantes: validação final das perguntas obrigatórias e publicação.
+Desenvolvido em etapas (planejamento → ambiente → MCP → dados → agente → interface → validação →
+publicação). As 7 perguntas obrigatórias foram validadas contra os dados reais, com gabarito
+calculado sem o modelo de linguagem: **7 de 7 corretas** — veja [docs/VALIDACAO.md](docs/VALIDACAO.md).
+Aplicação publicada no Render: https://finance-ai-t9q5.onrender.com
