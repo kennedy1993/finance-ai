@@ -94,6 +94,10 @@ class Settings(BaseSettings):
     # --- Aplicação -------------------------------------------------------------
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
+    # --- Limites de uso (demonstração pública; 0 = sem limite) -----------------
+    max_questions_per_session: int = Field(default=0, ge=0)
+    max_questions_per_day: int = Field(default=0, ge=0)
+
     @field_validator("plaid_env", mode="before")
     @classmethod
     def _only_sandbox(cls, value: object) -> object:

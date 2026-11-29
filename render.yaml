@@ -1,0 +1,42 @@
+# Blueprint do Render (https://render.com/docs/blueprint-spec)
+# Render -> New -> Blueprint -> selecionar este repositório.
+# Variáveis com `sync: false` são segredos: o Render pede o valor no painel na criação
+# e eles nunca ficam neste arquivo.
+services:
+  - type: web
+    name: finance-ai
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health
+    autoDeployTrigger: commit
+    branch: main
+    envVars:
+      # --- Segredos (preenchidos no painel do Render) ---
+      - key: PLAID_CLIENT_ID
+        sync: false
+      - key: PLAID_SECRET
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      # --- Configuração pública ---
+      - key: PLAID_ENV
+        value: sandbox
+      - key: PLUGGY_MCP_URL
+        value: https://mcp.pluggy.ai/mcp
+      - key: LLM_PROVIDER
+        value: groq
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: LLM_FALLBACK_MODEL
+        value: openai/gpt-oss-20b
+      # Demonstração pública: protege a cota gratuita do provedor de LLM.
+      - key: MAX_QUESTIONS_PER_SESSION
+        value: "10"
+      - key: MAX_QUESTIONS_PER_DAY
+        value: "150"
+      # Instância gratuita é lenta (0,1 CPU): mais tempo para os servidores MCP subirem.
+      - key: MCP_CONNECT_TIMEOUT_S
+        value: "90"

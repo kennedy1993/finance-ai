@@ -44,7 +44,11 @@ RUN uvx --quiet --with "mcp>=1.9,<2" mcp-server-plaid==0.1.0 --help > /dev/null
 
 EXPOSE 8501
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4).read()==b'ok' else 1)"
+# Porta: 8501 localmente; plataformas como o Render definem a variável PORT.
+ENV PORT=8501
 
-CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD python -c "import os,urllib.request,sys; port=os.environ.get('PORT','8501'); sys.exit(0 if urllib.request.urlopen(f'http://127.0.0.1:{port}/_stcore/health', timeout=4).read()==b'ok' else 1)"
+
+# Forma shell para expandir $PORT; `exec` faz o Streamlit receber os sinais de parada.
+CMD exec streamlit run app.py --server.address=0.0.0.0 --server.port="${PORT}" --server.headless=true

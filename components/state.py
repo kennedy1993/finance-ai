@@ -20,6 +20,7 @@ from core.ai_agent import FinancialAgent
 from core.conversation import Conversation
 from core.llm.base import LLMError, LLMProvider
 from core.llm.factory import build_provider
+from core.quota import DailyQuota
 from core.tools import FinanceToolbox
 from mcp_layer import pluggy_client
 from mcp_layer.bootstrap import MCPRuntime, start_mcp
@@ -131,3 +132,9 @@ def get_conversation() -> Conversation:
     if "conversation" not in st.session_state:
         st.session_state.conversation = Conversation()
     return st.session_state.conversation
+
+
+@st.cache_resource(show_spinner=False)
+def get_daily_quota() -> DailyQuota:
+    """Contador diário compartilhado por todos os visitantes (um por processo)."""
+    return DailyQuota(get_settings().max_questions_per_day)

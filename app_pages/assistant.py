@@ -13,8 +13,9 @@ from components.artifacts import (
     render_trace_steps,
     trace_label,
 )
-from components.state import get_agent, get_conversation
+from components.state import get_agent, get_conversation, get_daily_quota
 from components.tables import escape_markdown_money
+from config.settings import get_settings
 
 SUGGESTIONS = {
     ":blue[:material/account_balance:] Saldo total": "Qual é o meu saldo total?",
@@ -27,6 +28,18 @@ SUGGESTIONS = {
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
+if "questions_used" not in st.session_state:
+    st.session_state.questions_used = 0
+
+# Limites da demonstração pública (0 = sem limite). O da sessão é por visitante; o diário
+# é compartilhado e protege a cota gratuita do provedor de LLM mesmo se a página recarregar.
+SESSION_LIMIT = get_settings().max_questions_per_session
+daily_quota = get_daily_quota()
+
+
+def session_exhausted() -> bool:
+    return bool(SESSION_LIMIT) and st.session_state.questions_used >= SESSION_LIMIT
+
 
 agent = get_agent()
 conversation = get_conversation()
@@ -65,11 +78,31 @@ for i, msg in enumerate(st.session_state.messages):
             render_artifacts(msg["artifacts"], key_prefix=f"hist_{i}")
 
 # --------------------------------------------------------------- nova pergunta
+blocked = session_exhausted() or daily_quota.remaining() == 0
+if session_exhausted():
+    st.info(
+        f"Você usou as {SESSION_LIMIT} perguntas desta demonstração. As telas de Dashboard, "
+        "Contas, Transações e Análise continuam disponíveis.",
+        icon=":material/hourglass_bottom:",
+    )
+elif daily_quota.remaining() == 0:
+    st.info(
+        "O limite diário de perguntas desta demonstração foi atingido. Volte amanhã — as "
+        "demais telas continuam disponíveis.",
+        icon=":material/hourglass_bottom:",
+    )
+elif SESSION_LIMIT:
+    left = SESSION_LIMIT - st.session_state.questions_used
+    st.caption(f"Demonstração pública: {left} de {SESSION_LIMIT} perguntas restantes.")
+
 prompt = st.chat_input(
-    "Ex.: Quanto gastei com alimentação?", submit_mode="disable", key="chat_prompt"
+    "Limite de perguntas atingido" if blocked else "Ex.: Quanto gastei com alimentação?",
+    submit_mode="disable",
+    key="chat_prompt",
+    disabled=blocked,
 )
 
-if not st.session_state.messages:
+if not st.session_state.messages and not blocked:
     suggestions = st.empty()
     selected = suggestions.pills(
         "Sugestões", list(SUGGESTIONS), label_visibility="collapsed", key="suggestion"
@@ -78,6 +111,9 @@ if not st.session_state.messages:
         prompt = SUGGESTIONS[selected]
     if prompt:
         suggestions.empty()
+
+if prompt and (session_exhausted() or not daily_quota.try_consume()):
+    st.rerun()  # limite atingido entre a renderização e o envio: mostra o aviso acima
 
 if prompt:
     st.session_state.messages.append({"role": "user", "content": prompt})
@@ -98,6 +134,12 @@ if prompt:
         if answer.artifacts:
             render_artifacts(answer.artifacts, key_prefix=f"hist_{index}")
 
+    # Falha do provedor não consome a cota do visitante nem a diária.
+    if answer.failed:
+        daily_quota.release()
+    else:
+        st.session_state.questions_used += 1
+
     st.session_state.messages.append(
         {
             "role": "assistant",
@@ -107,3 +149,7 @@ if prompt:
             "model": answer.model,
         }
     )
+    # Com limite ativo, redesenha para o contador (e o bloqueio, se for o caso) refletir
+    # esta pergunta; o histórico já está em session_state, nada se perde.
+    if SESSION_LIMIT or not daily_quota.unlimited:
+        st.rerun()

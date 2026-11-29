@@ -88,6 +88,8 @@ cp .env.example .env   # e preencha os valores
 | `LLM_PROVIDER` | `groq`, `xai` ou `openai_compatible` |
 | `LLM_API_KEY`, `LLM_MODEL` | Chave e modelo (ex.: `openai/gpt-oss-120b`) |
 | `LLM_FALLBACK_MODEL` | Modelo reserva usado quando o principal atinge o limite (429) |
+| `MAX_QUESTIONS_PER_SESSION` | Perguntas por visitante (0 = sem limite) |
+| `MAX_QUESTIONS_PER_DAY` | Perguntas por dia somando todos os visitantes (0 = sem limite) |
 
 ### 3. Executar localmente
 
@@ -107,7 +109,22 @@ As credenciais são lidas do `.env` **em tempo de execução** e nunca são copi
 O servidor MCP oficial da Plaid é pré-instalado no build (via `uvx`, em ambiente isolado com
 MCP SDK 1.x, pois o pacote `mcp-server-plaid` 0.1.0 não é compatível com o SDK 2.x).
 
-### 5. Testes
+### 5. Deploy no Render (demonstração pública)
+
+O repositório traz um Blueprint ([`render.yaml`](render.yaml)) que cria um Web Service Docker:
+
+1. Em [render.com](https://render.com), entre com o GitHub e clique em **New → Blueprint**.
+2. Selecione este repositório; o Render lê o `render.yaml`.
+3. Preencha os segredos pedidos (`PLAID_CLIENT_ID`, `PLAID_SECRET`, `LLM_API_KEY`) e confirme.
+
+A imagem escuta na porta definida pela variável `PORT` (o Render usa 10000). Na demonstração
+pública ficam ativos os limites de 10 perguntas por visitante e 150 por dia, que protegem a cota
+gratuita do provedor de LLM. No plano gratuito o serviço "dorme" após 15 minutos sem acesso e
+leva cerca de 1 minuto para acordar; a primeira abertura ainda conecta os servidores MCP e
+sincroniza as transações, o que pode levar mais 1–2 minutos com 0,1 CPU. Testado localmente
+com os mesmos limites (512 MB, 0,1 CPU): pico de ~330 MB de memória.
+
+### 6. Testes
 
 ```bash
 uv run pytest      # testes sem rede: LLM e MCP falsos, cálculos conferidos à mão
@@ -151,6 +168,7 @@ Scripts de evidência com dados reais (exigem `.env`): `scripts/discover_mcp.py`
 - A Plaid Sandbox gera ~3 meses de transações sintéticas que **se repetem a cada mês**; não há
   transações de renda (`INCOME`) neste Item.
 - Um novo Item Sandbox é criado a cada inicialização do app.
+- No plano gratuito do Render, a primeira visita após um período ocioso é lenta (veja o deploy).
 - O plano gratuito da Groq tem limites por minuto/dia; o modelo reserva cobre o limite do principal.
 - A conexão MCP fica no mesmo processo do Streamlit; para muitos usuários simultâneos, o ideal é
   separar um backend dedicado às conexões MCP.
