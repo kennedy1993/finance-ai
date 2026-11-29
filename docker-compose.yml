@@ -1,0 +1,15 @@
+# Finance AI — execução local com Docker Compose
+#   docker compose up --build
+#   abrir http://localhost:8501
+# Porta ocupada? Use outra:  FINANCE_AI_PORT=8502 docker compose up
+services:
+  finance-ai:
+    build: .
+    image: finance-ai:latest
+    container_name: finance-ai
+    ports:
+      - "${FINANCE_AI_PORT:-8501}:8501"
+    # Credenciais lidas do .env local em tempo de execução (não ficam na imagem).
+    env_file:
+      - .env
+    restart: unless-stopped

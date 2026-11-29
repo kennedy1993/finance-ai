@@ -1,0 +1,27 @@
+# Segredos: NUNCA entram na imagem (passe com --env-file na execução)
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Ambientes e caches locais
+.venv/
+venv/
+__pycache__/
+*.py[oc]
+.pytest_cache/
+.ruff_cache/
+.cache/
+
+# Controle de versão e editores
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Não necessários para executar o app
+tests/
+scripts/
+Dockerfile
+docker-compose.yml
+.dockerignore

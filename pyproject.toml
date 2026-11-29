@@ -1,0 +1,43 @@
+[project]
+name = "finance-ai"
+version = "0.1.0"
+description = "Assistente financeiro conversacional com Streamlit, MCP e Plaid Sandbox"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=2.3.0",
+    "openai>=3.60.0",
+    "pandas>=3.1.1",
+    "plaid-python>=47.0.0",
+    "plotly>=7.2.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.67.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Páginas são majoritariamente textos de interface em português.
+"app_pages/*" = ["E501"]

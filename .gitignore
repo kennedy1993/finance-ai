@@ -1,0 +1,33 @@
+# --- Segredos (NUNCA versionar) ---
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# --- Python ---
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# --- Ambientes virtuais ---
+.venv/
+venv/
+
+# --- Ferramentas ---
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Dados locais / cache ---
+.cache/
+*.log
+
+# --- Editores / SO ---
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

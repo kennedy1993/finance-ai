@@ -1,0 +1,4 @@
+# Finais de linha LF no repositório (Docker/Linux), independentemente do sistema de quem clona.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
