@@ -40,7 +40,12 @@ USER app
 
 # 3) Pré-aquece o ambiente isolado do servidor MCP oficial da Plaid (mesma versão usada
 #    em mcp_layer/plaid_client.py). `--help` só valida a instalação; não usa credenciais.
-RUN uvx --quiet --with "mcp>=1.9,<2" mcp-server-plaid==0.1.0 --help > /dev/null
+#    `plaid-python` fixado: o pacote não declara versão e a 48.0.0 quebrou o servidor.
+RUN uvx --quiet --with "mcp>=1.9,<2" --with "plaid-python==47.0.0" mcp-server-plaid==0.1.0 --help > /dev/null
+
+# 4) Em execução, o uv não consulta o PyPI: usa só o ambiente pré-instalado acima. Assim uma
+#    versão nova publicada por terceiros não muda o container — atualizar exige novo build.
+ENV UV_OFFLINE=1
 
 EXPOSE 8501
 

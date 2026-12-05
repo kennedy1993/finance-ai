@@ -116,3 +116,21 @@ def test_parse_sandbox_item_and_hide_token():
 def test_parse_sandbox_item_errors(text):
     with pytest.raises(MCPError):
         parse_sandbox_item(text)
+
+
+def test_plaid_uvx_pins_match_lock_and_dockerfile():
+    """O servidor oficial via uvx usa a mesma plaid-python do uv.lock e do Dockerfile."""
+    import re
+    import tomllib
+
+    from config.settings import PROJECT_ROOT
+    from mcp_layer import plaid_client
+
+    lock = tomllib.loads((PROJECT_ROOT / "uv.lock").read_text(encoding="utf-8"))
+    locked = next(p["version"] for p in lock["package"] if p["name"] == "plaid-python")
+    assert plaid_client.PLAID_SDK_PIN == f"plaid-python=={locked}"
+
+    dockerfile = (PROJECT_ROOT / "Dockerfile").read_text(encoding="utf-8")
+    prewarm = re.search(r"^RUN uvx (.+) --help", dockerfile, re.MULTILINE)
+    assert prewarm, "Dockerfile deve pré-instalar o servidor MCP oficial"
+    assert prewarm.group(1).replace('"', "").split() == plaid_client.UVX_ARGS

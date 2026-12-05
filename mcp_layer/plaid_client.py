@@ -22,6 +22,18 @@ from mcp_layer.client_manager import MCPClientManager, MCPError, ServerSpec
 SERVER_NAME = "plaid"
 PLAID_MCP_PACKAGE = "mcp-server-plaid==0.1.0"
 PLAID_MCP_SDK_CONSTRAINT = "mcp>=1.9,<2"
+# O pacote declara `plaid-python` sem versão; a 48.0.0 (03/12/2026) removeu `plaid.api` e
+# quebrou o servidor. Fixamos a mesma versão do uv.lock (um teste garante que coincidam).
+PLAID_SDK_PIN = "plaid-python==47.0.0"
+# Argumentos do uvx — o Dockerfile pré-instala exatamente o mesmo ambiente.
+UVX_ARGS = [
+    "--quiet",
+    "--with",
+    PLAID_MCP_SDK_CONSTRAINT,
+    "--with",
+    PLAID_SDK_PIN,
+    PLAID_MCP_PACKAGE,
+]
 
 _TOKEN_RE = re.compile(r"Access Token:\s*(\S+)")
 _ITEM_RE = re.compile(r"Item ID:\s*(\S+)")
@@ -44,7 +56,7 @@ def build_spec(settings: Settings) -> ServerSpec:
         transport="stdio",
         target=StdioServerParameters(
             command=uvx,
-            args=["--quiet", "--with", PLAID_MCP_SDK_CONSTRAINT, PLAID_MCP_PACKAGE],
+            args=list(UVX_ARGS),
             # Credenciais via ambiente do subprocesso (não aparecem na lista de processos).
             env={
                 "PLAID_CLIENT_ID": settings.plaid_client_id.get_secret_value()
